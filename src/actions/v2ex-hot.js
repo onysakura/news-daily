@@ -5,6 +5,8 @@ import { Octokit } from '@octokit/action';
 const octokit = new Octokit();
 const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
 // const httpsAgent = HttpsProxyAgent({ host: '127.0.0.1', port: '7890' });
+// 避免 GitHub 把内容里的 @xxx 识别为提及
+const escapeMentions = (text) => text.replace(/@/g, '@\u200B');
 const fetchData = async () => {
     const list = [];
     try {
@@ -16,9 +18,9 @@ const fetchData = async () => {
             $('#Wrapper #Main .box table tr').each((a, b) => {
                 const titleA = $(b).find('.item_title a');
                 const href = titleA.attr('href');
-                const title = titleA.text();
+                const title = escapeMentions(titleA.text());
                 const count = $(b).find('.count_livid').text();
-                const tab = $(b).find('.topic_info .node').text();
+                const tab = escapeMentions($(b).find('.topic_info .node').text());
                 if (title) {
                     list.push({ href, title, count, tab });
                 }

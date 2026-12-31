@@ -5,6 +5,9 @@ import { Octokit } from '@octokit/action';
 const octokit = new Octokit();
 const [owner, repo] = process.env.GITHUB_REPOSITORY!.split('/');
 
+// 避免 GitHub 把内容里的 @xxx 识别为提及
+const escapeMentions = (text: string) => text.replace(/@/g, '@\u200B');
+
 const fetchData = async () => {
     const list: { stars: string | number; href: string | undefined; description: string }[] = [];
     try {
@@ -16,7 +19,7 @@ const fetchData = async () => {
             $repoList.each((a, b) => {
                 const repoTitleA = $(b).find('>h2>a');
                 const repoHref = repoTitleA.attr('href');
-                const repoDesc = $(b).find('>p').text().replace(/\n/g, '').trim();
+                const repoDesc = escapeMentions($(b).find('>p').text().replace(/\n/g, '').trim());
                 const repoStars = Number($(b).find('div>a.Link>svg[aria-label="star"]').parent().text().trim().replace(/,/g, ''));
                 list.push({
                     stars: isNaN(repoStars) ? '' : kFormatter(repoStars),

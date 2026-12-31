@@ -5,6 +5,9 @@ import { Octokit } from '@octokit/action';
 const octokit = new Octokit();
 const [owner, repo] = process.env.GITHUB_REPOSITORY!.split('/');
 
+// 避免 GitHub 把内容里的 @xxx 识别为提及
+const escapeMentions = (text: string) => text.replace(/@/g, '@\u200B');
+
 const fetchData = async () => {
     const list: { title: string; link: string; description: string; pubDate: string; guid: string }[] = [];
     try {
@@ -18,11 +21,9 @@ const fetchData = async () => {
             let data = res.data.replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&');
             const $ = await cheerio.load(data, { xmlMode: true });
             $('rss channel item').each((a: any, b: any) => {
-                const title = $(b).find('title').text();
+                const title = escapeMentions($(b).find('title').text());
                 const link = $(b).find('link').text();
-                const description = $(b).find('description').text()
-                    .replace(/@/g, '@\u200B') // 避免触发@
-                    .substring(0, 1000);
+                const description = escapeMentions($(b).find('description').text()).substring(0, 1000);
                 const pubDate = $(b).find('pubDate').text();
                 const guid = $(b).find('guid').text();
                 if (title) {

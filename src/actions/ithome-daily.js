@@ -3,6 +3,8 @@ import * as cheerio from 'cheerio';
 import { Octokit } from '@octokit/action';
 const octokit = new Octokit();
 const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+// 避免 GitHub 把内容里的 @xxx 识别为提及
+const escapeMentions = (text) => text.replace(/@/g, '@\u200B');
 const fetchData = async () => {
     const obj = {
         day: [],
@@ -31,7 +33,7 @@ const getData = ($, $newsList, type, obj) => {
     let list = [];
     $newsList.each((a, b) => {
         const newsTitleA = $(b).find('>a');
-        const title = newsTitleA.text();
+        const title = escapeMentions(newsTitleA.text());
         const href = newsTitleA.attr('href');
         list.push({
             title: title,
